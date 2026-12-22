@@ -606,7 +606,7 @@
             <span class="quiz-badge">Instant results</span>
           </div>
           <h2>Choose your test</h2>
-          <p class="quiz-lede"><strong>Completely FREE IQ Test. No signup, no email, no credit card. Instant results, no catch.</strong></p>
+          <p class="quiz-lede"><strong>Free IQ Test. No sign-up, and results appear right away.</strong></p>
           <p>Both versions estimate fluid reasoning with <strong>original</strong> puzzles across four item families used in real intelligence research, and both are scored on the same difficulty scale. The difference is precision: the Full Test asks three times as many questions, so its estimate carries roughly half the statistical uncertainty.</p>
           <div class="iq-modes">
             <article class="iq-mode">
@@ -1009,7 +1009,7 @@
             <span class="quiz-badge ok">✓ 100% free · no sign-up · no email</span>
           </div>
           <h2>Which of the six types are you?</h2>
-          <p class="quiz-lede"><strong>Completely FREE personality type test. No signup, no email, no credit card. Instant results with a full type breakdown, no catch.</strong></p>
+          <p class="quiz-lede"><strong>Free personality type test. No sign-up, and results appear right away.</strong></p>
           <p>This is an original, colour-coded model built for this site — it isn't the Color Code, True Colors, or Myers-Briggs. You'll rate ${TOTAL} short statements, and we'll show your <strong>dominant type</strong> plus your affinity for all six. Most people are a blend, and the scorecard shows exactly how yours mixes.</p>
           <h3>Meet the six types</h3>
           <div class="type-grid">
@@ -1350,7 +1350,7 @@
             <span class="quiz-badge ok">✓ 100% free · no sign-up · no email</span>
           </div>
           <h2>Check any two signs for compatibility</h2>
-          <p class="quiz-lede"><strong>Completely FREE zodiac compatibility check. No signup, no email, no credit card. Instant results for any two signs, no catch.</strong></p>
+          <p class="quiz-lede"><strong>Free zodiac compatibility check. No sign-up, and results appear right away.</strong></p>
           <p>Pick your sign (or enter a birthday and we'll find it), do the same for your partner, and get an in-depth breakdown of the good ways your signs work together — plus a few honest things to watch for.</p>
           <div class="zodiac-input">
             ${sidePicker("a", "You")}
@@ -1771,7 +1771,7 @@
             <span class="quiz-badge ok">✓ 100% free · no sign-up · no email</span>
           </div>
           <h2>${isMobile ? "A free mobile typing test" : "A free typing speed test"}</h2>
-          <p class="quiz-lede"><strong>Completely FREE Typing Speed Test. No signup, no email, no credit card. Instant results, no catch.</strong></p>
+          <p class="quiz-lede"><strong>Free Typing Speed Test. No sign-up, and results appear right away.</strong></p>
           <p>Type the passage as fast and as accurately as you can. Your <strong>words per minute</strong> and <strong>accuracy</strong> update live, and the timer only starts on your first keystroke. Your keystrokes are never uploaded or seen by us — only your best score is saved in this browser so you can track your progress.</p>
           <div class="typing-setup">
             <div class="typing-setup-row"><span class="typing-setup-label">Test</span><div class="typing-modes" role="group" aria-label="Test type">${typeChips}</div></div>
@@ -2293,7 +2293,7 @@ function renderReactionTest() {
           <span class="quiz-badge ok">✓ 100% free · no sign-up · no email</span>
         </div>
         <h2>⚡ ${isTouch ? "Mobile Reaction Time Test" : "Reaction Time Test"}</h2>
-        <p class="quiz-lede"><strong>Completely FREE Reaction Time Test. No signup, no email, no credit card. Instant results, no catch.</strong> Find out how fast your reflexes are with five timed rounds — all in your browser, nothing saved, no installs.</p>
+        <p class="quiz-lede"><strong>Free Reaction Time Test. No sign-up, and results appear right away.</strong> Find out how fast your reflexes are with five timed rounds — all in your browser, nothing saved, no installs.</p>
         <ul class="quiz-facts">
           <li><span>🟥</span><div><strong>Wait for red to turn green</strong> — stare at the pad and be ready.</div></li>
           <li><span>⚡</span><div><strong>${isTouch ? "Tap the moment it goes green" : "Click the moment it goes green — or press Space bar"}</strong> — timed from the instant your finger goes down, not when it lifts.</div></li>
@@ -2575,7 +2575,7 @@ function renderClickSpeedTest() {
           <span class="quiz-badge ok">✓ 100% free · no sign-up · no email</span>
         </div>
         <h2>How fast can you click?</h2>
-        <p class="quiz-lede"><strong>Completely FREE Click Speed Test. No signup, no email, no credit card. Instant results, no catch.</strong> Pick a duration, tap the pad to start, and click as fast as you can. Your CPS appears the moment time runs out.</p>
+        <p class="quiz-lede"><strong>Free Click Speed Test. No sign-up, and results appear right away.</strong> Pick a duration, tap the pad to start, and click as fast as you can. Your CPS appears the moment time runs out.</p>
         <ul class="quiz-facts">
           <li><span>🖱️</span><div><strong>Clicks per second (CPS)</strong> — total clicks divided by the duration you chose.</div></li>
           <li><span>⌨️</span><div><strong>Space bar counts</strong> — prefer the keyboard? It registers as a click too.</div></li>
@@ -2676,7 +2676,7 @@ function renderClickSpeedTest() {
       if (e.code === "Space") {
         e.preventDefault(); // prevent page scroll
         // Only count if the pad is visible and the pointer is not a repeat key event
-        if (!finished) registerClick();
+        if (!finished && !e.repeat) registerClick(); // holding the key down must not count
       }
     };
     document.addEventListener("keydown", kbListener);
@@ -2861,7 +2861,7 @@ function renderMemoryTest() {
           <span class="quiz-badge ok">✓ 100% free · no sign-up · no email</span>
         </div>
         <h2>🔢 Memory Test — digit span</h2>
-        <p class="quiz-lede"><strong>Completely FREE Memory Test. No signup, no email, no credit card. Instant results, no catch.</strong> Find out how many digits your working memory can hold in one go — your result is your <em>memory span</em>.</p>
+        <p class="quiz-lede"><strong>Free Memory Test. No sign-up, and results appear right away.</strong> Find out how many digits your working memory can hold in one go — your result is your <em>memory span</em>.</p>
         <p>You will see a sequence of digits flash on screen for a moment, then you type back exactly what you saw. Get it right and the next sequence is one digit longer. Three mistakes and the test ends — your span is the longest sequence you recalled correctly.</p>
         <ul class="quiz-facts">
           <li><span>👀</span><div><strong>Flash phase</strong> — a sequence of digits appears briefly, then disappears.</div></li>
@@ -3313,7 +3313,7 @@ function renderMemoryTest() {
             <span class="quiz-badge ok">✓ 100% free · no sign-up · no email</span>
           </div>
           <h2>A free color-vision screening</h2>
-          <p class="quiz-lede"><strong>Completely FREE Color Blindness Test. No signup, no email, no credit card. Instant results, no catch.</strong></p>
+          <p class="quiz-lede"><strong>Free Color Blindness Test. No sign-up, and results appear right away.</strong></p>
           <p>You'll see a series of dotted plates. Each one hides a <strong>number</strong> made of colored dots. For every plate, tell us which number you can read — or say you can't see one. It's the same idea as the classic dot-pattern plates, drawn fresh in your browser so nothing copyrighted is used.</p>
           <ul class="quiz-facts">
             <li><span>🔴</span><div><strong>Look for the number</strong> — each plate hides a digit or two in the dots.</div></li>
@@ -3605,7 +3605,7 @@ function renderLoveCalculator() {
           <span class="quiz-badge ok">✓ 100% free · no sign-up · no email</span>
         </div>
         <h2>Love Calculator — name compatibility</h2>
-        <p class="quiz-lede"><strong>Completely FREE Love Calculator. No signup, no email, no credit card. Instant results, no catch.</strong> Enter two names and get an instant, deterministic love-compatibility score — same pair, same result every time.</p>
+        <p class="quiz-lede"><strong>Free Love Calculator. No sign-up, and results appear right away.</strong> Enter two names and get an instant, deterministic love-compatibility score — same pair, same result every time.</p>
         <ul class="quiz-facts">
           <li><span>🔤</span><div><strong>Letters only</strong> — the score is worked out from the letters in each name. No birthdays, no personal data.</div></li>
           <li><span>📊</span><div><strong>Broken down by factor</strong> — shared letters, name-length harmony, vowel balance, and rhythm resonance.</div></li>

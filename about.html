@@ -35,7 +35,7 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="preload" as="image" href="assets/images/hero.jpg" fetchpriority="high">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://niftyutilities.com/#organization","name":"Nifty Utilities","url":"https://niftyutilities.com/","logo":{"@type":"ImageObject","url":"https://niftyutilities.com/assets/icons/icon-512x512.png","width":512,"height":512}},{"@type":"WebSite","@id":"https://niftyutilities.com/#website","name":"Nifty Utilities","url":"https://niftyutilities.com/","description":"Free browser-based tools for finance, CSV files, documents, home decisions, business math, images, and everyday tasks.","publisher":{"@id":"https://niftyutilities.com/#organization"},"inLanguage":"en-US","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://niftyutilities.com/?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"AboutPage","@id":"https://niftyutilities.com/about.html#webpage","url":"https://niftyutilities.com/about.html","name":"About","description":"About Nifty Utilities, a free collection of private, browser-based utilities for finance, home, document, and business tasks.","isPartOf":{"@id":"https://niftyutilities.com/#website"},"about":{"@id":"https://niftyutilities.com/#organization"},"inLanguage":"en-US","dateModified":"2026-11-11"},{"@type":"Person","@id":"https://niftyutilities.com/#person","name":"Jacob Briggs","jobTitle":"Founder & Developer","url":"https://niftyutilities.com/about.html","worksFor":{"@id":"https://niftyutilities.com/#organization"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://niftyutilities.com/#organization","name":"Nifty Utilities","url":"https://niftyutilities.com/","logo":{"@type":"ImageObject","url":"https://niftyutilities.com/assets/icons/icon-512x512.png","width":512,"height":512}},{"@type":"WebSite","@id":"https://niftyutilities.com/#website","name":"Nifty Utilities","url":"https://niftyutilities.com/","description":"Free browser-based tools for finance, CSV files, documents, home decisions, business math, images, and everyday tasks.","publisher":{"@id":"https://niftyutilities.com/#organization"},"inLanguage":"en-US","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://niftyutilities.com/?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"AboutPage","@id":"https://niftyutilities.com/about.html#webpage","url":"https://niftyutilities.com/about.html","name":"About","description":"About Nifty Utilities, a free collection of private, browser-based utilities for finance, home, document, and business tasks.","isPartOf":{"@id":"https://niftyutilities.com/#website"},"about":{"@id":"https://niftyutilities.com/#organization"},"inLanguage":"en-US","dateModified":"2026-12-22"},{"@type":"Person","@id":"https://niftyutilities.com/#person","name":"Jacob Briggs","jobTitle":"Founder & Developer","url":"https://niftyutilities.com/about.html","worksFor":{"@id":"https://niftyutilities.com/#organization"}}]}</script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
@@ -50,6 +50,9 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-FMSJ4HRY7L"></script>
   <script>
     gtag('js', new Date());
+    // Shared calculator links keep their values after the "#". Report the address
+    // without that part so tool inputs never reach analytics.
+    gtag('set', { page_location: location.origin + location.pathname + location.search });
     gtag('config', 'G-FMSJ4HRY7L');
   </script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2401477533817135" crossorigin="anonymous"></script>
@@ -104,6 +107,10 @@
     <h2>Who builds it</h2>
     <p>Nifty Utilities is built and maintained by Jacob Briggs, an independent developer. It started as a handful of personal utilities and grew into a public toolbox. Tools are added and revised regularly, and reader email genuinely shapes what gets built and fixed next.</p>
 
+    <h2>How pages are checked and corrected</h2>
+    <p>Calculators use published formulas or arithmetic that the page explains. Pages that depend on health, legal, tax, or government rules list the public sources behind them where we have added them, so you can check the rule yourself. The date at the top of each article changes when that article does. If you find a mistake, email us with the page address and what you expected; corrections take priority over new tools.</p>
+    <p>The site is supported by advertising. Advertisers do not choose what we build or what the articles say.</p>
+
     <h2>Accuracy and limits</h2>
     <p>These tools provide estimates and general-purpose documents, not financial, tax, legal, or professional advice. They are a strong starting point for a decision or a draft, but important results and documents should be reviewed with a qualified professional before you rely on them.</p>
 
@@ -112,7 +119,7 @@
   </main>
     
   <footer class="site-footer">
-    <div><strong>Nifty Utilities</strong><br><span>Everything runs in your browser. We never see your data and can't save it.</span><br><a class="footer-badge" href="promise.html"><span class="status-light"></span>All data stays on your device</a></div>
+    <div><strong>Nifty Utilities</strong><br><span>Our tools run in your browser. We never see what you enter.</span><br><a class="footer-badge" href="promise.html"><span class="status-light"></span>What you enter stays on your device</a></div>
     <div class="footer-links"><a href="about.html">About</a><a href="promise.html">Our promise</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></div>
   </footer>
   </div>

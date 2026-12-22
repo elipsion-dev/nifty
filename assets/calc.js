@@ -69,15 +69,15 @@
   // ---------- shareable result URLs ----------
   // Every field renders as #field-<id>, so we can serialize the whole input
   // state into the URL hash. A shared link reproduces the same result: on load
-  // we restore the fields from the hash, and a "Copy link" button writes the
-  // current state and copies the URL. State is only written on user input or a
-  // share click, so an untouched page keeps a clean URL.
+  // we restore the fields from the hash, then clear it. The values go into a URL
+  // only when someone clicks "Copy link", never into the page address itself, so
+  // personal inputs (weight, dates, pay) can't be picked up by analytics or ads.
   const stateFields = () => root.querySelectorAll("[id^='field-']");
-  const saveState = () => {
+  const shareUrl = () => {
     const params = new URLSearchParams();
     stateFields().forEach((el) => params.set(el.id.slice(6), el.value));
     const query = params.toString();
-    history.replaceState(null, "", query ? `#${query}` : location.pathname + location.search);
+    return location.origin + location.pathname + (query ? `#${query}` : "");
   };
   const restoreState = () => {
     if (location.hash.length < 2) return;
@@ -86,6 +86,7 @@
       const v = params.get(el.id.slice(6));
       if (v !== null) el.value = v;
     });
+    history.replaceState(null, "", location.pathname + location.search);
   };
   const addShareButton = () => {
     const result = root.querySelector("#result");
@@ -97,20 +98,18 @@
     const btn = bar.querySelector(".calc-share-btn");
     const label = btn.querySelector("span");
     btn.addEventListener("click", () => {
-      saveState();
       const done = () => { label.textContent = "Link copied!"; setTimeout(() => { label.textContent = "Copy link to this result"; }, 1800); };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(location.href).then(done, done);
+        navigator.clipboard.writeText(shareUrl()).then(done, done);
       } else { done(); }
     });
   };
   // Wire every input/select in the tool to a recompute function, then run once.
   const live = (compute) => {
     restoreState();
-    const run = () => { compute(); saveState(); };
     root.querySelectorAll("input, select").forEach((el) => {
-      el.addEventListener("input", run);
-      el.addEventListener("change", run);
+      el.addEventListener("input", compute);
+      el.addEventListener("change", compute);
     });
     compute();
     addShareButton();
@@ -461,7 +460,7 @@
       const today = parseDate(todayIso());
       const gaDays = daysBetween(conception ? addUtc(conception, { days: -14 }) : start, today);
       const weeks = Math.floor(gaDays / 7), days = ((gaDays % 7) + 7) % 7;
-      const tri = gaDays < 0 ? "—" : gaDays < 7 * 13 ? "First trimester" : gaDays < 7 * 27 ? "Second trimester" : "Third trimester";
+      const tri = gaDays < 0 ? "—" : gaDays < 7 * 14 ? "First trimester" : gaDays < 7 * 28 ? "Second trimester" : "Third trimester";
       show(`<h2>Estimated due date: ${fmtDate(due)}</h2>${metricsHtml([
         ["Estimated due date", fmtDateShort(due)],
         ["Estimated conception", conception ? fmtDateShort(conception) : "—"],

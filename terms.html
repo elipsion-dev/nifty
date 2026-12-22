@@ -35,7 +35,7 @@
   <link rel="manifest" href="site.webmanifest">
   <link rel="stylesheet" href="assets/styles.css">
   <link rel="preload" as="image" href="assets/images/hero.jpg" fetchpriority="high">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://niftyutilities.com/#organization","name":"Nifty Utilities","url":"https://niftyutilities.com/","logo":{"@type":"ImageObject","url":"https://niftyutilities.com/assets/icons/icon-512x512.png","width":512,"height":512}},{"@type":"WebSite","@id":"https://niftyutilities.com/#website","name":"Nifty Utilities","url":"https://niftyutilities.com/","description":"Free browser-based tools for finance, CSV files, documents, home decisions, business math, images, and everyday tasks.","publisher":{"@id":"https://niftyutilities.com/#organization"},"inLanguage":"en-US","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://niftyutilities.com/?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://niftyutilities.com/terms.html#webpage","url":"https://niftyutilities.com/terms.html","name":"Terms of Use","description":"Terms of use for Nifty Utilities: free browser-based tools provided as-is, with estimates and generated documents that are not professional advice.","isPartOf":{"@id":"https://niftyutilities.com/#website"},"about":{"@id":"https://niftyutilities.com/#organization"},"inLanguage":"en-US","dateModified":"2026-11-11"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://niftyutilities.com/#organization","name":"Nifty Utilities","url":"https://niftyutilities.com/","logo":{"@type":"ImageObject","url":"https://niftyutilities.com/assets/icons/icon-512x512.png","width":512,"height":512}},{"@type":"WebSite","@id":"https://niftyutilities.com/#website","name":"Nifty Utilities","url":"https://niftyutilities.com/","description":"Free browser-based tools for finance, CSV files, documents, home decisions, business math, images, and everyday tasks.","publisher":{"@id":"https://niftyutilities.com/#organization"},"inLanguage":"en-US","potentialAction":{"@type":"SearchAction","target":{"@type":"EntryPoint","urlTemplate":"https://niftyutilities.com/?q={search_term_string}"},"query-input":"required name=search_term_string"}},{"@type":"WebPage","@id":"https://niftyutilities.com/terms.html#webpage","url":"https://niftyutilities.com/terms.html","name":"Terms of Use","description":"Terms of use for Nifty Utilities: free browser-based tools provided as-is, with estimates and generated documents that are not professional advice.","isPartOf":{"@id":"https://niftyutilities.com/#website"},"about":{"@id":"https://niftyutilities.com/#organization"},"inLanguage":"en-US","dateModified":"2026-12-22"}]}</script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
@@ -50,6 +50,9 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-FMSJ4HRY7L"></script>
   <script>
     gtag('js', new Date());
+    // Shared calculator links keep their values after the "#". Report the address
+    // without that part so tool inputs never reach analytics.
+    gtag('set', { page_location: location.origin + location.pathname + location.search });
     gtag('config', 'G-FMSJ4HRY7L');
   </script>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2401477533817135" crossorigin="anonymous"></script>
@@ -111,14 +114,14 @@
     <p>Pages may load open-source libraries from public CDNs so tools can run locally, and the site uses Google services for analytics and advertising as described in the <a href="privacy.html">privacy policy</a>. Those services operate under their own terms.</p>
 
     <h2>Changes</h2>
-    <p>Tools are added and revised regularly, and these terms may be updated as the site evolves. The date stamp in this page's metadata reflects the last revision. Continued use after a change means you accept the updated terms.</p>
+    <p>Tools are added and revised regularly, and these terms may be updated as the site evolves. Continued use after a change means you accept the updated terms.</p>
 
     <h2>Contact</h2>
     <p>Questions about these terms? Email <a href="mailto:support@niftyutilities.com">support@niftyutilities.com</a> or use the <a href="contact.html">contact page</a>.</p>
   </main>
     
   <footer class="site-footer">
-    <div><strong>Nifty Utilities</strong><br><span>Everything runs in your browser. We never see your data and can't save it.</span><br><a class="footer-badge" href="promise.html"><span class="status-light"></span>All data stays on your device</a></div>
+    <div><strong>Nifty Utilities</strong><br><span>Our tools run in your browser. We never see what you enter.</span><br><a class="footer-badge" href="promise.html"><span class="status-light"></span>What you enter stays on your device</a></div>
     <div class="footer-links"><a href="about.html">About</a><a href="promise.html">Our promise</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a></div>
   </footer>
   </div>

@@ -2,7 +2,7 @@
   "name": "Nifty Utilities",
   "url": "https://niftyutilities.com/",
   "description": "Free browser-based utilities for CSV/spreadsheet data, personal finance, documents, home and life decisions, business math, images, and everyday tasks.",
-  "updated": "2026-11-11",
+  "updated": "2026-12-22",
   "count": 138,
   "privacy": "Every tool runs locally in the visitor's browser. There is no backend, upload endpoint, database, or account — tool inputs are never transmitted to or stored by the site.",
   "license": "Free to use, no sign-up.",
@@ -716,7 +716,7 @@
     {
       "slug": "property-tax-appeal-estimator",
       "name": "Property Tax Appeal Estimator",
-      "description": "Gauge appeal success odds and tax savings from your assessment, purchase price, and comparable homes.",
+      "description": "Compare your assessment with your purchase price and comparable homes, and estimate the tax at stake.",
       "category": "homeowner",
       "categoryName": "Homeowner / Life",
       "url": "https://niftyutilities.com/homeowner/property-tax-appeal-estimator.html"
@@ -1132,7 +1132,7 @@
     {
       "slug": "word-cannon",
       "name": "Word Cannon",
-      "description": "Blast words out of the air by typing them before they land, building whole-word typing speed as they come faster and longer.",
+      "description": "Blast words out of the air by typing them before they land, building whole-word typing speed as they come faster.",
       "category": "typing-games",
       "categoryName": "Typing Games",
       "url": "https://niftyutilities.com/typing-games/word-cannon.html"

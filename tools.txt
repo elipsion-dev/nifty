@@ -1,7 +1,7 @@
 # Nifty Utilities — tools.txt
 # Machine-readable index of interactive browser tools. Structured data: https://niftyutilities.com/tools.json
 # All tools run locally in the visitor's browser: no uploads, no accounts, no data stored.
-# Updated: 2026-11-11 | 138 tools
+# Updated: 2026-12-22 | 138 tools
 
 ## Finance / CSV
 - Bank Statement Cleaner: Standardize dates, amounts, descriptions, and blank rows in statement CSVs. — https://niftyutilities.com/finance/bank-statement-cleaner.html
@@ -93,7 +93,7 @@
 - Roommate Expense Splitter: Split shared expenses evenly or by custom percentages. — https://niftyutilities.com/homeowner/roommate-expense-splitter.html
 - Home Maintenance Budget Calculator: Build an annual maintenance reserve from home value, age, and systems. — https://niftyutilities.com/homeowner/home-maintenance-budget-calculator.html
 - Property Tax Estimator: Estimate annual and monthly property tax from assessed value and rate. — https://niftyutilities.com/homeowner/property-tax-estimator.html
-- Property Tax Appeal Estimator: Gauge appeal success odds and tax savings from your assessment, purchase price, and comparable homes. — https://niftyutilities.com/homeowner/property-tax-appeal-estimator.html
+- Property Tax Appeal Estimator: Compare your assessment with your purchase price and comparable homes, and estimate the tax at stake. — https://niftyutilities.com/homeowner/property-tax-appeal-estimator.html
 - Vacation Budget Planner: Plan transportation, lodging, food, activities, and contingency spending. — https://niftyutilities.com/homeowner/vacation-budget-planner.html
 
 ## Business
@@ -157,7 +157,7 @@
 
 ## Typing Games
 - Falling Letters: Type each letter before it drifts to the floor — a fast, fun way to learn where every key is, with capitals mixing in as you speed up. — https://niftyutilities.com/typing-games/falling-letters.html
-- Word Cannon: Blast words out of the air by typing them before they land, building whole-word typing speed as they come faster and longer. — https://niftyutilities.com/typing-games/word-cannon.html
+- Word Cannon: Blast words out of the air by typing them before they land, building whole-word typing speed as they come faster. — https://niftyutilities.com/typing-games/word-cannon.html
 - Balloon Pop: Pop rising balloons by typing the letter each one carries before it escapes the top — cheerful key-finding practice. — https://niftyutilities.com/typing-games/balloon-pop.html
 - Key Trainer: A key lights up on an on-screen keyboard — press it fast. Learn the layout from the home row out to every key. — https://niftyutilities.com/typing-games/key-trainer.html
 - Word Sprint: Type as many words as you can in 60 seconds as they grow longer, then see your word count and WPM. — https://niftyutilities.com/typing-games/word-sprint.html

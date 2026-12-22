@@ -268,6 +268,15 @@ h2 { letter-spacing: -0.03em; }
 .category-note p { margin: 0; color: var(--muted); }
 .category-note strong { display: block; margin-bottom: .35rem; }
 .tool-layout { display: grid; grid-template-columns: minmax(0, 860px) 260px; justify-content: center; gap: 3rem; padding: 3rem clamp(1.25rem, 5vw, 5rem) 6rem; }
+.tool-layout-single { grid-template-columns: minmax(0, 860px); }
+.byline { color: var(--muted); font-size: .85rem; }
+.byline a { color: inherit; }
+.tool-help .table-wrap { margin-bottom: 1rem; }
+.tool-help td, .tool-help th { white-space: normal; vertical-align: top; }
+.tool-help td { font-size: .9rem; }
+.category-guide { max-width: calc(760px + 2 * clamp(1.25rem, 7vw, 7rem)); padding: 0 clamp(1.25rem, 7vw, 7rem) 4rem; color: var(--muted); }
+.category-guide h2 { margin: 2rem 0 .7rem; color: var(--ink); font-size: 1.3rem; }
+.category-guide p { margin: 0 0 1rem; }
 /* Hero artwork behind the prose-page title, softly vignetted so it dissolves into the page */
 .prose-page::before {
   content: "";
@@ -297,6 +306,7 @@ h2 { letter-spacing: -0.03em; }
 .tool-help { margin-top: 2rem; padding: 2rem 0; border-top: 1px solid var(--line); color: var(--muted); }
 .tool-help h2 { margin-top: 2rem; color: var(--ink); font-size: 1.1rem; }
 .tool-help h2:first-child { margin-top: 0; }
+.tool-help h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; }
 .tool-help p { margin-bottom: 1rem; }
 .tool-help ul { margin: 0 0 1rem; padding-left: 1.2rem; }
 .tool-help li { margin-bottom: .4rem; }

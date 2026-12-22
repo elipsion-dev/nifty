@@ -442,7 +442,7 @@
         const gap = assessed - supported;
         const gapPct = assessed > 0 ? gap / assessed : 0;
         const annualSavings = gap > 0 ? gap * num(v.rate) / 100 : 0;
-        let likelihood = "Unlikely";
+        let likelihood = "None";
         if (gapPct >= 0.1) likelihood = "High";
         else if (gapPct >= 0.05) likelihood = "Moderate";
         else if (gapPct > 0.0) likelihood = "Low";
@@ -455,7 +455,7 @@
           metrics: [
             ["Supported market value", supported > 0 ? money.format(supported) : "—"],
             ["Possible over-assessment", gap > 0 ? money.format(gap) : money.format(0)],
-            ["Appeal success likelihood", likelihood],
+            ["Strength of the value gap", likelihood],
             ["Estimated annual savings", money.format(annualSavings)],
             ["Estimated 3-year savings", money.format(annualSavings * 3)]
           ],

@@ -110,7 +110,7 @@ Estimate major ownership, housing, travel, and shared-living costs.
 - [Roommate Expense Splitter](https://niftyutilities.com/homeowner/roommate-expense-splitter.html): Split shared expenses evenly or by custom percentages.
 - [Home Maintenance Budget Calculator](https://niftyutilities.com/homeowner/home-maintenance-budget-calculator.html): Build an annual maintenance reserve from home value, age, and systems.
 - [Property Tax Estimator](https://niftyutilities.com/homeowner/property-tax-estimator.html): Estimate annual and monthly property tax from assessed value and rate.
-- [Property Tax Appeal Estimator](https://niftyutilities.com/homeowner/property-tax-appeal-estimator.html): Gauge appeal success odds and tax savings from your assessment, purchase price, and comparable homes.
+- [Property Tax Appeal Estimator](https://niftyutilities.com/homeowner/property-tax-appeal-estimator.html): Compare your assessment with your purchase price and comparable homes, and estimate the tax at stake.
 - [Vacation Budget Planner](https://niftyutilities.com/homeowner/vacation-budget-planner.html): Plan transportation, lodging, food, activities, and contingency spending.
 
 ## Business
@@ -175,7 +175,7 @@ Count, convert, compare, and generate — text utilities, passwords, UUIDs, hash
 
 ## Quizzes & Tests
 
-Free self-assessments, skill tests, and just-for-fun quizzes with instant results: an original reasoning (IQ-style) test, typing and reaction speed tests, a memory test, a personality profiler, a color-blindness screening, and more. No sign-up, no email, nothing stored.
+Free self-assessments, skill tests, and just-for-fun quizzes with instant results: an original reasoning (IQ-style) test, typing and reaction speed tests, a memory test, a personality profiler, a color-blindness screening, and more. No sign-up and no email.
 
 - [IQ Test](https://niftyutilities.com/quizzes/iq-test.html): Estimate your reasoning ability with an original timed test in two versions — a 20-question Quick Test or a more accurate 60-question Full Test — spanning pattern, number, verbal, and spatial puzzles.
 - [Typing Speed Test](https://niftyutilities.com/quizzes/typing-speed-test.html): Type a passage and measure your live WPM and accuracy in timed, word-count, or quote modes — your keystrokes never leave your browser.
@@ -189,10 +189,10 @@ Free self-assessments, skill tests, and just-for-fun quizzes with instant result
 
 ## Typing Games
 
-Free browser games that make you a faster, more accurate typist while you have fun: catch falling letters to learn the keys, blast arcing words from a cannon, and play real melodies by typing the notes. No sign-up, no download, nothing stored.
+Free browser games that make you a faster, more accurate typist while you have fun: catch falling letters to learn the keys, blast arcing words from a cannon, and play a tune with every correct key. No sign-up and no download.
 
 - [Falling Letters](https://niftyutilities.com/typing-games/falling-letters.html): Type each letter before it drifts to the floor — a fast, fun way to learn where every key is, with capitals mixing in as you speed up.
-- [Word Cannon](https://niftyutilities.com/typing-games/word-cannon.html): Blast words out of the air by typing them before they land, building whole-word typing speed as they come faster and longer.
+- [Word Cannon](https://niftyutilities.com/typing-games/word-cannon.html): Blast words out of the air by typing them before they land, building whole-word typing speed as they come faster.
 - [Balloon Pop](https://niftyutilities.com/typing-games/balloon-pop.html): Pop rising balloons by typing the letter each one carries before it escapes the top — cheerful key-finding practice.
 - [Key Trainer](https://niftyutilities.com/typing-games/key-trainer.html): A key lights up on an on-screen keyboard — press it fast. Learn the layout from the home row out to every key.
 - [Word Sprint](https://niftyutilities.com/typing-games/word-sprint.html): Type as many words as you can in 60 seconds as they grow longer, then see your word count and WPM.
@@ -204,5 +204,5 @@ Free browser games that make you a faster, more accurate typist while you have f
 
 - Financial calculations are estimates and are not financial or tax advice.
 - Generated forms are general-purpose drafts and are not legal advice.
-- Uploaded files remain in the browser and are not transmitted to Nifty Utilities.
-- The Net Worth Tracker may save information only in the visitor's own browser local storage.
+- Files you open remain in the browser and are not transmitted to Nifty Utilities.
+- Some tools (such as the Net Worth Tracker and typing test) may save information, but only in the visitor's own browser local storage.

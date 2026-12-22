@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { categoryGuides } from "./scripts/category-guides.mjs";
 
 const SITE_NAME = "Nifty Utilities";
 const SITE_URL = "https://niftyutilities.com";
@@ -23,6 +24,12 @@ const lastModified = (file) => {
       if (/^\d{4}-\d{2}-\d{2}$/.test(committed)) date = committed;
     }
   } catch (_) { /* not a git checkout: fall back to the build date */ }
+  // A fragment can pin "updated" in its meta block when an edit was cosmetic, so
+  // trivial rewording doesn't present the page as freshly updated.
+  if (file.startsWith("content/") && fs.existsSync(file)) {
+    const pinned = fs.readFileSync(file, "utf8").match(/<!--meta[^\n]*?"updated":"(\d{4}-\d{2}-\d{2})"/);
+    if (pinned) date = pinned[1];
+  }
   gitDateCache.set(file, date);
   return date;
 };
@@ -49,6 +56,8 @@ const pageSupportNote = `<p class="support-note">Spotted a problem or have a sug
 // privacy policy keeps its "no analytics or advertising" wording.
 //   GA4_MEASUREMENT_ID:   from analytics.google.com → Admin → Data streams (e.g. "G-XXXXXXXXXX")
 //   ADSENSE_PUBLISHER_ID: from adsense.google.com after approval (e.g. "ca-pub-1234567890123456")
+// Effective date shown on the privacy policy. Change it when the policy text changes.
+const POLICY_DATE = "2026-12-22";
 const GA4_MEASUREMENT_ID = "G-FMSJ4HRY7L";
 const ADSENSE_PUBLISHER_ID = "ca-pub-2401477533817135";
 
@@ -70,6 +79,9 @@ const analyticsTags = GA4_MEASUREMENT_ID ? `
   <script async src="https://www.googletagmanager.com/gtag/js?id=${GA4_MEASUREMENT_ID}"></script>
   <script>
     gtag('js', new Date());
+    // Shared calculator links keep their values after the "#". Report the address
+    // without that part so tool inputs never reach analytics.
+    gtag('set', { page_location: location.origin + location.pathname + location.search });
     gtag('config', '${GA4_MEASUREMENT_ID}');
   </script>` : "";
 
@@ -77,7 +89,9 @@ const analyticsTags = GA4_MEASUREMENT_ID ? `
 const adsTags = ADSENSE_PUBLISHER_ID ? `
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_PUBLISHER_ID}" crossorigin="anonymous"></script>` : "";
 
-const headTags = `${analyticsTags}${adsTags}`;
+// Pages without original publisher content (404, offline, third-party embeds)
+// must not carry ad code: AdSense policy forbids ads on such screens.
+const headTags = (ads) => `${analyticsTags}${ads ? adsTags : ""}`;
 const analyticsEnabled = Boolean(GA4_MEASUREMENT_ID || ADSENSE_PUBLISHER_ID);
 
 // Flip to true once AdSense approves the site and you're ready to show live ads.
@@ -1285,16 +1299,10 @@ const heroHtml = (meta) => {
 // Privacy-policy wording follows the actual deployed state. With both IDs blank it
 // keeps the original "no analytics or advertising" promise; once either is set it
 // discloses the Google services, cookies, and consent controls those require.
-const enabledServices = [
-  GA4_MEASUREMENT_ID ? "Google Analytics 4 to measure site traffic" : null,
-  ADSENSE_PUBLISHER_ID ? "Google AdSense to display advertising" : null
-].filter(Boolean);
-const servicesSentence = enabledServices.length === 2
-  ? `${enabledServices[0]} and ${enabledServices[1]}`
-  : enabledServices[0];
-
 const privacyAnalyticsSection = analyticsEnabled
-  ? `<h2>Analytics and advertising</h2><p>${SITE_NAME} uses ${servicesSentence}. ${enabledServices.length > 1 ? "These Google services" : "This Google service"} may set cookies and process technical data such as your IP address, device type, and the pages you view in order to produce aggregate statistics${ADSENSE_PUBLISHER_ID ? " and to select and measure advertising" : ""}.</p><p>This code runs only as you browse pages. It never receives the files or information you enter into a tool; that processing stays inside your browser as described above, and we never send tool inputs to ${ADSENSE_PUBLISHER_ID ? "an advertising or analytics provider" : "an analytics provider"}.</p><p>Cookies and any personalization are denied by default through Google Consent Mode. Where the law requires it, a Google-certified consent message asks for your choice before cookies are set, and you can change that choice at any time through the same control.</p>`
+  ? `<h2>Analytics</h2><p>We use Google Analytics 4 to see which pages are visited, roughly where visitors come from, what kind of device they use, and how quickly pages load. Google processes technical data such as your IP address, browser, and the address of the page to provide this. We remove the part of the address that can hold calculator values before it is reported.</p>
+  <h2>Advertising and cookies</h2><p>${SITE_NAME} uses Google AdSense to display advertising, which pays for the site. In connection with those ads:</p><ul><li>Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites.</li><li>Google's use of advertising cookies enables it and its partners to serve ads to you based on your visits to this site and/or other sites on the Internet.</li><li>Google and its ad partners may place and read cookies in your browser, or use web beacons, IP addresses, or other identifiers to collect information as a result of ads being served here.</li></ul><p>You can opt out of personalized advertising from Google in <a href="https://myadcenter.google.com/" rel="noopener">Google's ad settings</a>. You can opt out of personalized advertising from many other vendors at <a href="https://optout.aboutads.info/" rel="noopener">aboutads.info</a>. Google explains <a href="https://policies.google.com/technologies/partner-sites" rel="noopener">how it uses information from sites that use its services</a>. If you opt out you will still see ads, but they will be less tailored to you.</p>
+  <h2>Consent choices</h2><p>Advertising and analytics storage is set to "denied" by default through Google Consent Mode. Where the law requires it, a Google-certified consent message asks for your choice before cookies are set. You can also block or delete cookies in your browser settings; the tools will still work.</p>`
   : `<h2>Future analytics and advertising</h2><p>${SITE_NAME} currently has no analytics or advertising code. Before either is enabled, this policy and the site interface must be updated to identify the provider, explain what it collects, and provide any legally required consent controls. Advertising or analytics must never receive the contents of files or information entered into a tool.</p>`;
 
 const categories = [
@@ -1417,7 +1425,7 @@ const categories = [
       ["roommate-expense-splitter", "Roommate Expense Splitter", "Split shared expenses evenly or by custom percentages."],
       ["home-maintenance-budget-calculator", "Home Maintenance Budget Calculator", "Build an annual maintenance reserve from home value, age, and systems."],
       ["property-tax-estimator", "Property Tax Estimator", "Estimate annual and monthly property tax from assessed value and rate."],
-      ["property-tax-appeal-estimator", "Property Tax Appeal Estimator", "Gauge appeal success odds and tax savings from your assessment, purchase price, and comparable homes."],
+      ["property-tax-appeal-estimator", "Property Tax Appeal Estimator", "Compare your assessment with your purchase price and comparable homes, and estimate the tax at stake."],
       ["vacation-budget-planner", "Vacation Budget Planner", "Plan transportation, lodging, food, activities, and contingency spending."]
     ]
   },
@@ -1492,7 +1500,7 @@ const categories = [
   {
     slug: "quizzes",
     name: "Quizzes & Tests",
-    description: "Free self-assessments, skill tests, and just-for-fun quizzes with instant results: an original reasoning (IQ-style) test, typing and reaction speed tests, a memory test, a personality profiler, a color-blindness screening, and more. No sign-up, no email, nothing stored.",
+    description: "Free self-assessments, skill tests, and just-for-fun quizzes with instant results: an original reasoning (IQ-style) test, typing and reaction speed tests, a memory test, a personality profiler, a color-blindness screening, and more. No sign-up and no email.",
     tools: [
       ["iq-test", "IQ Test", "Estimate your reasoning ability with an original timed test in two versions — a 20-question Quick Test or a more accurate 60-question Full Test — spanning pattern, number, verbal, and spatial puzzles."],
       ["typing-speed-test", "Typing Speed Test", "Type a passage and measure your live WPM and accuracy in timed, word-count, or quote modes — your keystrokes never leave your browser."],
@@ -1508,10 +1516,10 @@ const categories = [
   {
     slug: "typing-games",
     name: "Typing Games",
-    description: "Free browser games that make you a faster, more accurate typist while you have fun: catch falling letters to learn the keys, blast arcing words from a cannon, and play real melodies by typing the notes. No sign-up, no download, nothing stored.",
+    description: "Free browser games that make you a faster, more accurate typist while you have fun: catch falling letters to learn the keys, blast arcing words from a cannon, and play a tune with every correct key. No sign-up and no download.",
     tools: [
       ["falling-letters", "Falling Letters", "Type each letter before it drifts to the floor — a fast, fun way to learn where every key is, with capitals mixing in as you speed up."],
-      ["word-cannon", "Word Cannon", "Blast words out of the air by typing them before they land, building whole-word typing speed as they come faster and longer."],
+      ["word-cannon", "Word Cannon", "Blast words out of the air by typing them before they land, building whole-word typing speed as they come faster."],
       ["balloon-pop", "Balloon Pop", "Pop rising balloons by typing the letter each one carries before it escapes the top — cheerful key-finding practice."],
       ["key-trainer", "Key Trainer", "A key lights up on an on-screen keyboard — press it fast. Learn the layout from the home row out to every key."],
       ["word-sprint", "Word Sprint", "Type as many words as you can in 60 seconds as they grow longer, then see your word count and WPM."],
@@ -1556,13 +1564,13 @@ const allTools = categories.flatMap((category) =>
 
 const escapeHtml = (value) => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
-// Search-result <title>: lead with FREE + tool name, then as much of the
+// Search-result <title>: lead with Free + tool name, then as much of the
 // capability as fits in a Google-friendly length, cut on a word boundary.
 const seoTitle = (name, description = "", max = 60) => {
-  const base = `FREE ${name}`;
+  const base = `Free ${name}`;
   const full = String(description).trim().replace(/\.$/, "");
   const room = max - base.length - 3; // " – "
-  const generics = ["No Sign-Up, Runs in Your Browser", "Free Online, No Sign-Up", "No Sign-Up"];
+  const generics = ["No Sign-Up, Runs in Your Browser", "Runs in Your Browser", "No Sign-Up"];
   if (!full || room < 18) return base; // long name; keep the title clean
   // Prefer a whole description, then its first clause, then a generic promise,
   // rather than a mid-sentence chop that reads as broken in search results.
@@ -1585,6 +1593,12 @@ const seoTitle = (name, description = "", max = 60) => {
   return `${base} – ${cap}`;
 };
 
+// Visible authorship and freshness line. Dates come from lastModified(), so they
+// only move when the page's own content does.
+const formatDate = (iso) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+const byline = (modified, prefix) =>
+  `<p class="byline">By <a href="${prefix}about.html" rel="author">Jacob Briggs</a> · Updated <time datetime="${modified}">${formatDate(modified)}</time></p>`;
+
 const header = (prefix = "") => `
   <header class="site-header">
     <a class="brand" href="${prefix}index.html" aria-label="${SITE_NAME} home">
@@ -1604,12 +1618,12 @@ const header = (prefix = "") => `
 
 const footer = (prefix = "") => `
   <footer class="site-footer">
-    <div><strong>${SITE_NAME}</strong><br><span>Everything runs in your browser. We never see your data and can't save it.</span><br><a class="footer-badge" href="${prefix}promise.html"><span class="status-light"></span>All data stays on your device</a></div>
+    <div><strong>${SITE_NAME}</strong><br><span>Our tools run in your browser. We never see what you enter.</span><br><a class="footer-badge" href="${prefix}promise.html"><span class="status-light"></span>What you enter stays on your device</a></div>
     <div class="footer-links"><a href="${prefix}about.html">About</a><a href="${prefix}promise.html">Our promise</a><a href="${prefix}privacy.html">Privacy</a><a href="${prefix}terms.html">Terms</a><a href="${prefix}contact.html">Contact</a></div>
   </footer>`;
 
-const page = ({ title, description, body, pathname, prefix = "", scripts = "", pageType = "WebPage", extraSchema = [], indexable = true, titleTag, ogImage, modified = BUILD_DATE, heroImage }) => {
-  const canonical = `${SITE_URL}${pathname}`;
+const page = ({ title, description, body, pathname, prefix = "", scripts = "", pageType = "WebPage", extraSchema = [], indexable = true, ads = true, canonicalPath, titleTag, ogImage, modified = BUILD_DATE, heroImage }) => {
+  const canonical = `${SITE_URL}${canonicalPath || pathname}`;
   description = trimDescription(description);
   const socialImage = ogImage || `${SITE_URL}/assets/brand/nifty-utilities-social-card.png`;
   // titleTag, when provided, is the verbatim <title>/social title (no brand suffix appended).
@@ -1694,7 +1708,7 @@ const page = ({ title, description, body, pathname, prefix = "", scripts = "", p
   <link rel="manifest" href="${prefix}site.webmanifest">
   <link rel="stylesheet" href="${prefix}assets/styles.css">
   <link rel="preload" as="image" href="${prefix}${heroImage || "assets/images/hero.jpg"}" fetchpriority="high">
-  <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>${headTags}
+  <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<", "\\u003c")}</script>${headTags(ads)}
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -2083,7 +2097,7 @@ const homeBody = `
 
 fs.writeFileSync("index.html", page({
   title: `${allTools.length} Browser Tools for Everyday Work`,
-  titleTag: `${SITE_NAME} – ${allTools.length} FREE Browser Tools, No Sign-Up`,
+  titleTag: `${SITE_NAME} – ${allTools.length} Free Browser Tools`,
   description: "Practical browser tools for CSV files, finance, documents, home costs, and business math, plus a free IQ test and quizzes. No sign-up; data stays on your device.",
   pathname: "/",
   pageType: "CollectionPage",
@@ -2094,17 +2108,17 @@ fs.writeFileSync("index.html", page({
 
 for (const category of categories) {
   fs.mkdirSync(category.slug, { recursive: true });
-  const commonTasks = category.tools.slice(0, 3).map(([slug, name, description]) => `
-            <li>
-              <div>
-                <strong>${escapeHtml(name)}</strong>
-                <span>${escapeHtml(description)}</span>
-              </div>
-            </li>`).join("");
+  const guide = categoryGuides[category.slug];
+  if (!guide) throw new Error(`Missing category guide for "${category.slug}" in scripts/category-guides.mjs`);
+  for (const [, href] of guide.matchAll(/href="([^"]+)"/g)) {
+    const target = href.replace(/^.*\//, "").replace(/\.html$/, "");
+    if (!toolBySlug.has(target)) throw new Error(`Category guide "${category.slug}" links to unknown tool "${href}"`);
+  }
+  const guideModified = lastModified("scripts/category-guides.mjs");
   fs.writeFileSync(path.join(category.slug, "index.html"), page({
     title: `Free ${category.name} Tools`,
-    titleTag: `${category.name} – ${category.tools.length} FREE Tools, No Sign-Up`,
-    modified: latestDate(category.tools.map(([slug]) => lastModified(`content/${slug}.html`))),
+    titleTag: `${category.name} – ${category.tools.length} Free Browser Tools`,
+    modified: latestDate([guideModified, ...category.tools.map(([slug]) => lastModified(`content/${slug}.html`))]),
     heroImage: heroImagePath(category.slug),
     description: `Browse ${category.tools.length} free ${category.name.toLowerCase()} tools. ${category.description} No sign-up required.`,
     pathname: `/${category.slug}/`,
@@ -2139,19 +2153,12 @@ for (const category of categories) {
           <h1>${escapeHtml(category.name)}</h1>
           <p>${escapeHtml(category.description)}</p>
         </section>
-        <section class="category-intro">
-          <div class="category-note">
-            <strong>What this category is for</strong>
-            <p>${escapeHtml(category.description)} These tools are meant for local, browser-first work: cleaning, comparing, estimating, and generating something you can use right away.</p>
-          </div>
-          <div class="category-note">
-            <strong>Common starting points</strong>
-            <ul class="feature-list">${commonTasks}</ul>
-          </div>
-        </section>
         ${adWide}
         <section class="directory compact-directory">
           <div class="tool-grid">${toolCards(category.tools, "")}</div>
+        </section>
+        <section class="category-guide">${guide}
+          ${byline(guideModified, "../")}
         </section>
       </main>`
   }));
@@ -2193,6 +2200,11 @@ for (const category of categories) {
       pathname: `/${category.slug}/${slug}.html`,
       prefix: "../",
       ogImage,
+      // meta.canonical ("category/slug.html") marks a near-duplicate of another tool;
+      // meta.embed marks a page whose main content belongs to a third party.
+      canonicalPath: meta.canonical ? `/${meta.canonical}` : undefined,
+      indexable: !meta.embed,
+      ads: !meta.embed && !meta.canonical,
       modified: lastModified(`content/${slug}.html`),
       heroImage: heroImagePath(category.slug),
       extraSchema: [
@@ -2211,6 +2223,7 @@ for (const category of categories) {
             price: "0",
             priceCurrency: "USD"
           },
+          author: { "@type": "Person", "@id": `${SITE_URL}/#person`, name: "Jacob Briggs", url: `${SITE_URL}/about.html` },
           publisher: { "@id": `${SITE_URL}/#organization` }
         },
         {
@@ -2230,9 +2243,9 @@ for (const category of categories) {
             <p class="eyebrow">${escapeHtml(category.name)}</p>
             <h1>${escapeHtml(name)}</h1>
             <p>${escapeHtml(description)}</p>
-            <div class="hero-badges"><div class="local-badge"><span class="status-light"></span>No data sent or stored</div>${messyCsvTools.has(slug) ? `<div class="messy-badge">Built for real, messy CSVs</div>` : ""}</div>
+            <div class="hero-badges"><div class="local-badge"><span class="status-light"></span>${meta.embed ? "Third-party game" : "Runs in your browser"}</div>${messyCsvTools.has(slug) ? `<div class="messy-badge">Built for real, messy CSVs</div>` : ""}</div>
           </section>
-          <div class="tool-layout">
+          <div class="tool-layout${adTall ? "" : " tool-layout-single"}">
             <article class="tool-page${layoutClass}"${accentStyle}>
               ${heroTop}
               ${introHtml}
@@ -2241,23 +2254,19 @@ for (const category of categories) {
               </section>
               ${nextStepCta(category, slug)}
               ${heroBottom}
-              ${relatedToolsSection(category, slug)}
               <section class="tool-help">
-                <div class="privacy-callout">
-                  <h2>Your data never reaches us</h2>
-                  <p>${SITE_NAME} has no backend server, database, user accounts, or endpoint capable of receiving your tool inputs. Files and entries are processed inside your browser. We cannot view, capture, or store them.</p>
-                </div>
+                ${byline(lastModified(`content/${slug}.html`), "../")}
                 ${bodyHtml}
                 ${authoredFaqSection}
                 <h2>Important</h2>
                 <p>${meta.disclaimer || "This tool provides estimates and general-purpose documents, not financial, tax, legal, or professional advice. Verify important results before relying on them."}</p>
-                <h2>Support</h2>
+                <h2>Privacy and support</h2>
+                <p>${meta.embed ? "This page loads a game from another website, which has its own privacy terms." : `This tool runs in your browser, and ${SITE_NAME} has no server that receives what you enter.`} See the <a href="../privacy.html">privacy policy</a> for how ads and analytics work.</p>
                 ${toolSupportNote}
               </section>
+              ${relatedToolsSection(category, slug)}
             </article>
-            <aside class="tool-sidebar">
-              ${adTall}
-            </aside>
+            ${adTall ? `<aside class="tool-sidebar">${adTall}</aside>` : ""}
           </div>
         </main>`,
       scripts: `<script src="../assets/${meta.script || "tool.js"}" defer></script>`
@@ -2266,16 +2275,19 @@ for (const category of categories) {
 }
 
 fs.writeFileSync("privacy.html", page({
-  title: "Privacy",
-  description: `${SITE_NAME} privacy information and local browser processing policy.`,
+  title: "Privacy Policy",
+  description: `How ${SITE_NAME} handles your data: tools run in your browser, what is saved on your device, and how Google Analytics and AdSense cookies work.`,
   pathname: "/privacy.html",
-  body: `<main id="main" class="prose-page"><p class="eyebrow">${SITE_NAME}</p><h1>Your data never reaches us.</h1><p>${SITE_NAME} is a static website. It has no application backend, database, user accounts, upload service, or form submission endpoint. There is no ${SITE_NAME} system capable of receiving, viewing, capturing, or storing the files and information you enter into these tools.</p><p>Calculations and file processing happen inside your web browser on your device. Your inputs are not transmitted to ${SITE_NAME}.</p><h2>Local storage</h2><p>The Net Worth Tracker can save information in your browser's local storage so it remains available on that device. That information still does not leave your browser. You can remove it with the tool's clear button or your browser settings.</p><h2>Downloaded libraries</h2><p>A few advanced tools download software libraries from a public content delivery network. The libraries run in your browser; ${SITE_NAME} does not send your tool inputs or files to those providers.</p><h2>Security and script policy</h2><p>${SITE_NAME} loads a deliberately small, fixed set of code, and none of it has any channel back to us for your data. This is the complete list of what any page is allowed to load:</p><ul><li><strong>Our own files</strong> (scripts, styles, images) served from <code>niftyutilities.com</code>.</li><li><strong>Google Analytics and Google AdSense</strong> — from <code>googletagmanager.com</code> and <code>googlesyndication.com</code> — for anonymous traffic measurement and the ads that keep the tools free. They load with consent controls and operate at the page level; they never receive the contents of what you type, upload, or calculate.</li><li><strong>One code library host</strong>, <code>cdn.jsdelivr.net</code>, used only by a few advanced tools (for example PDF and audio conversion) to load open-source libraries that then run entirely in your browser.</li></ul><p>There are no other third-party scripts, no external trackers beyond the two Google services above, and no web fonts or beacons. Expressed as a Content Security Policy, the intended posture is:</p><pre class="code-block">default-src 'self';
-script-src 'self' https://www.googletagmanager.com https://pagead2.googlesyndication.com https://cdn.jsdelivr.net;
-connect-src 'self' https://www.google-analytics.com;
-img-src 'self' data: https:;
-style-src 'self' 'unsafe-inline';
-frame-src https://googleads.g.doubleclick.net;
-object-src 'none'; base-uri 'self'</pre><p>Because the site is hosted as static files, this policy is published here rather than sent as a server header — but you can verify it holds at any time in your browser's developer tools under the Network tab: no request ever carries your tool input off your device.</p>${privacyAnalyticsSection}</main>`
+  modified: POLICY_DATE,
+  body: `<main id="main" class="prose-page"><p class="eyebrow">${SITE_NAME}</p><h1>Privacy policy.</h1><p>Effective ${formatDate(POLICY_DATE)}. ${SITE_NAME} is run by Jacob Briggs. Questions about this policy can be sent to ${mailtoLink}.</p>
+  <h2>The short version</h2><p>The tools run in your browser, and we have no server that receives the files, numbers, or text you put into them. Like most free sites, we use Google for visitor statistics and advertising, and those services do collect technical data about your visit. Both parts are explained below.</p>
+  <h2>What you enter into a tool</h2><p>${SITE_NAME} is a static website with no user accounts, database, or upload service. Calculations and file processing happen on your own device. We cannot see, store, or recover what you enter.</p><p>Your input can leave your device only when you choose to send it somewhere. Examples are copying a "link to this result", which puts your calculator values in the link; using a social share button; or adding a warranty reminder to Google Calendar, which passes the reminder details to Google.</p>
+  <h2>What is saved in your browser</h2><p>Some features use your browser's local storage so they work better next time. The Net Worth Tracker saves the figures you enter, the typing test saves recent results, a few tests remember whether you chose the phone or keyboard version, and the site keeps a short list of recently used tools and a visit count for the "install" prompt. Tool pages are also cached so they can open offline. This information stays on your device, and clearing your browser's site data removes it.</p>
+  <h2>Software loaded from other sites</h2><p>Some tools, including the PDF, audio, spreadsheet, barcode, and text-recognition tools, download open-source code from the jsDelivr content delivery network when you use them. The homepage loads badge images from Product Hunt and BacklinkLog, and the ZType page embeds a game hosted at zty.pe. As with any web request, those providers receive your IP address and browser details. They do not receive the files or values you enter into our tools.</p>
+  ${privacyAnalyticsSection}
+  <h2>Children</h2><p>${SITE_NAME} is a general-audience site. It is not directed at children under 13, and we do not knowingly collect personal information from them.</p>
+  <h2>Email</h2><p>If you write to us, we receive your address and message and use them to reply.</p>
+  <h2>Changes</h2><p>If this policy changes, the effective date at the top will change with it.</p></main>`
 }));
 
 fs.writeFileSync("about.html", page({
@@ -2313,6 +2325,10 @@ fs.writeFileSync("about.html", page({
     <h2>Who builds it</h2>
     <p>${SITE_NAME} is built and maintained by Jacob Briggs, an independent developer. It started as a handful of personal utilities and grew into a public toolbox. Tools are added and revised regularly, and reader email genuinely shapes what gets built and fixed next.</p>
 
+    <h2>How pages are checked and corrected</h2>
+    <p>Calculators use published formulas or arithmetic that the page explains. Pages that depend on health, legal, tax, or government rules list the public sources behind them where we have added them, so you can check the rule yourself. The date at the top of each article changes when that article does. If you find a mistake, email us with the page address and what you expected; corrections take priority over new tools.</p>
+    <p>The site is supported by advertising. Advertisers do not choose what we build or what the articles say.</p>
+
     <h2>Accuracy and limits</h2>
     <p>These tools provide estimates and general-purpose documents, not financial, tax, legal, or professional advice. They are a strong starting point for a decision or a draft, but important results and documents should be reviewed with a qualified professional before you rely on them.</p>
 
@@ -2335,13 +2351,13 @@ fs.writeFileSync("promise.html", page({
     <p>There is no sign-up, no password, and no profile. Every tool works the moment the page loads. We could not build an account system into these pages even if we wanted to, because there is no server on our side to hold one.</p>
 
     <h2>We will never make you upload your files</h2>
-    <p>When you drop a CSV, a bank statement, or a photo into a tool, it is read and processed by code running inside your own browser. The file never travels to us. You can prove it: disconnect from the internet after the page loads and the tools still work.</p>
+    <p>When you drop a CSV, a bank statement, or a photo into a tool, it is read and processed by code running inside your own browser. The file never travels to us. You can check this yourself: open your browser's developer tools, watch the Network tab, and run a file through a tool. A few tools download an open-source library the first time you use them, but your file is never part of a request.</p>
 
     <h2>We will never see or store what you enter</h2>
     <p>${SITE_NAME} is a static website with no application backend, database, or upload endpoint capable of receiving your tool inputs. We have no copy of your numbers, your files, or your results — not because we promise to delete them, but because they never reach us in the first place.</p>
 
     <h2>We will never sell or broker your data</h2>
-    <p>Selling your tool data is impossible here by design: we never receive it, so there is nothing to sell, share, or hand to a data broker. The one exception people ask about — tools like the Net Worth Tracker that remember figures between visits — save that information only in your own browser's local storage, which you can clear at any time.</p>
+    <p>Selling your tool data is impossible here by design: we never receive it, so there is nothing to sell, share, or hand to a data broker. Tools that remember something between visits, like the Net Worth Tracker and the typing test, save that information only in your own browser's local storage, which you can clear at any time.</p>
 
     <h2>We will never paywall a tool you're using</h2>
     <p>No tool is a free trial that later demands payment, and no result is blurred until you subscribe. If a utility is on the site, it is free to use in full, for personal or commercial work.</p>
@@ -2350,7 +2366,7 @@ fs.writeFileSync("promise.html", page({
     <p>You will never have to "enter your email to see your result," and we will not throw up exit-intent pop-ups or nag walls to catch you on the way out. The tool is the point; you should be able to use it and leave.</p>
 
     <h2>What about ads and analytics?</h2>
-    <p>To keep the tools free, some pages show ads and we measure basic, privacy-respecting traffic statistics — and we would rather tell you plainly than pretend otherwise. Those systems load with consent controls and are used only to count visits and keep the lights on. Crucially, they operate at the page level and never receive the contents of what you type, upload, or calculate. Your tool inputs stay between you and your browser. The full detail lives on our <a href="privacy.html">privacy page</a>.</p>
+    <p>To keep the tools free, some pages show ads and we measure basic, privacy-respecting traffic statistics — and we would rather tell you plainly than pretend otherwise. Google provides both, and it may use cookies to choose and measure ads. Those services see that you visited a page; they are not given what you type, open, or calculate in a tool. The full detail, including how to opt out of personalized ads, lives on our <a href="privacy.html">privacy page</a>.</p>
 
     <h2>What we will always do</h2>
     <p>Keep the tools fast and free, keep your data on your device, explain what each tool does in plain language, and answer real email from real people. Have a question about any promise on this page? Email ${mailtoLink}.</p>
@@ -2388,7 +2404,7 @@ fs.writeFileSync("terms.html", page({
     <p>Pages may load open-source libraries from public CDNs so tools can run locally, and the site uses Google services for analytics and advertising as described in the <a href="privacy.html">privacy policy</a>. Those services operate under their own terms.</p>
 
     <h2>Changes</h2>
-    <p>Tools are added and revised regularly, and these terms may be updated as the site evolves. The date stamp in this page's metadata reflects the last revision. Continued use after a change means you accept the updated terms.</p>
+    <p>Tools are added and revised regularly, and these terms may be updated as the site evolves. Continued use after a change means you accept the updated terms.</p>
 
     <h2>Contact</h2>
     <p>Questions about these terms? Email ${mailtoLink} or use the <a href="contact.html">contact page</a>.</p>
@@ -2424,6 +2440,7 @@ fs.writeFileSync("404.html", page({
   description: "The requested page could not be found.",
   pathname: "/404.html",
   indexable: false,
+  ads: false,
   body: `<main id="main" class="prose-page"><p class="eyebrow">404</p><h1>That tool is not here.</h1><p>Return to the directory to find the tool you need.</p><p><a class="button primary" href="index.html">Browse all tools</a></p></main>`
 }));
 
@@ -2436,7 +2453,10 @@ const publicPaths = [
   "contact.html",
   ...categories.flatMap((category) => [
     `${category.slug}/`,
-    ...category.tools.map(([slug]) => `${category.slug}/${slug}.html`)
+    // Only canonical, indexable pages belong in the sitemap.
+    ...category.tools
+      .filter(([slug]) => !toolMeta[slug]?.embed && !toolMeta[slug]?.canonical)
+      .map(([slug]) => `${category.slug}/${slug}.html`)
   ])
 ];
 
@@ -2444,7 +2464,7 @@ const sitemapDate = (url) => {
   const tool = url.match(/^[a-z-]+\/([a-z0-9-]+)\.html$/);
   if (tool) return lastModified(`content/${tool[1]}.html`);
   const cat = categories.find((c) => url === `${c.slug}/`);
-  if (cat) return latestDate(cat.tools.map(([slug]) => lastModified(`content/${slug}.html`)));
+  if (cat) return latestDate([lastModified("scripts/category-guides.mjs"), ...cat.tools.map(([slug]) => lastModified(`content/${slug}.html`))]);
   if (url === "") return latestDate(allTools.map(({ slug }) => lastModified(`content/${slug}.html`)));
   return lastModified("generate-site.mjs");
 };
@@ -2547,8 +2567,8 @@ ${llmsSections}
 
 - Financial calculations are estimates and are not financial or tax advice.
 - Generated forms are general-purpose drafts and are not legal advice.
-- Uploaded files remain in the browser and are not transmitted to ${SITE_NAME}.
-- The Net Worth Tracker may save information only in the visitor's own browser local storage.
+- Files you open remain in the browser and are not transmitted to ${SITE_NAME}.
+- Some tools (such as the Net Worth Tracker and typing test) may save information, but only in the visitor's own browser local storage.
 `);
 
 // Machine-readable tool index for AI/LLM crawlers and programmatic clients.
@@ -2593,7 +2613,7 @@ ${category.tools.map(([slug, name, description]) => `- ${name}: ${description} �
 // scripts and styles, so a second deploy on the same day still refreshes it.
 const ASSET_VERSION = (() => {
   const h = createHash("sha1");
-  for (const f of ["assets/styles.css", "assets/site.js", "assets/tool.js", "assets/quiz.js", "assets/convert.js"]) {
+  for (const f of ["assets/styles.css", "assets/site.js", "assets/tool.js", "assets/quiz.js", "assets/convert.js", "assets/calc.js", "assets/text.js", "assets/games.js"]) {
     if (fs.existsSync(f)) h.update(fs.readFileSync(f));
   }
   return `${BUILD_DATE}-${h.digest("hex").slice(0, 8)}`;
@@ -2649,6 +2669,7 @@ fs.writeFileSync("offline.html", page({
   description: `${SITE_NAME} is offline.`,
   pathname: "/offline.html",
   indexable: false,
+  ads: false,
   body: `<main id="main" class="prose-page">
     <p class="eyebrow">${SITE_NAME}</p>
     <h1>You're offline.</h1>
